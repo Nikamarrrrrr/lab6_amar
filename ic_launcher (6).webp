@@ -1,0 +1,94 @@
+package com.example.lab6_amar;
+
+import android.annotation.SuppressLint;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.media.MediaPlayer;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    private MediaPlayer mediaPlayer; // [cite: 247]
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+    }
+
+    // Method called by the button's android:onClick="noti" [cite: 222]
+    public void noti(View view) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            notificationDialog(); // [cite: 261]
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.O) // [cite: 260]
+    private void notificationDialog() {
+        NotificationManager notificationManager = (NotificationManager)
+                getSystemService(Context.NOTIFICATION_SERVICE); // [cite: 262, 263]
+
+        String NOTIFICATION_CHANNEL_ID = "ICT602"; // [cite: 264]
+
+        // Configure the notification channel for Android O and above [cite: 265, 270]
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            @SuppressLint("WrongConstant")
+            NotificationChannel notificationChannel = new NotificationChannel(
+                    NOTIFICATION_CHANNEL_ID,
+                    "My Notifications",
+                    NotificationManager.IMPORTANCE_MAX); // [cite: 266, 267, 268]
+
+            notificationChannel.setDescription("Sample Channel description"); // [cite: 271]
+            notificationChannel.enableLights(true); // [cite: 272]
+            notificationChannel.setLightColor(Color.RED); // [cite: 273]
+            notificationChannel.setVibrationPattern(new long[]{0, 1000, 500, 1000}); // [cite: 274]
+            notificationChannel.enableVibration(true); // [cite: 275]
+            notificationManager.createNotificationChannel(notificationChannel); // [cite: 276]
+        }
+
+        // Setup the intent for when the notification is clicked [cite: 277]
+        // Note: Ensure you have created the AfterNotification class [cite: 294]
+        Intent intent = new Intent(this, AfterNotification.class);
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, intent,
+                PendingIntent.FLAG_IMMUTABLE); // [cite: 277, 278]
+
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID); // [cite: 279, 280]
+
+        notificationBuilder.setAutoCancel(true) // [cite: 282]
+                .setDefaults(Notification.DEFAULT_ALL) // [cite: 283]
+                .setWhen(System.currentTimeMillis()) // [cite: 283]
+                .setSmallIcon(R.mipmap.ic_launcher_round) // [cite: 284]
+                .setContentTitle("sample notification") // [cite: 285]
+                .setContentText("This is sample notification") // [cite: 286]
+                .setContentInfo("Information") // [cite: 287]
+                .setContentIntent(pendingIntent); // [cite: 288]
+
+        // Custom Sound Implementation [cite: 308]
+        mediaPlayer = MediaPlayer.create(this, R.raw.sound); // [cite: 289]
+        mediaPlayer.start(); // [cite: 290]
+        mediaPlayer.setLooping(false); // [cite: 291]
+
+        notificationManager.notify(1, notificationBuilder.build()); // [cite: 292]
+    }
+}
